@@ -153,7 +153,7 @@ The log answer carries `meta.last_id` (the next `after`), `meta.has_more` and `m
 
 ## Development
 
-Requirements: PHP 8.5, Composer, Node.js, PostgreSQL and Redis.
+Requirements: PHP 8.6, Composer, Node.js, PostgreSQL and Redis.
 
 ```bash
 cp .env.example .env   # then set APP_ENV=local, APP_DEBUG=true and DADA_ADMIN_EMAIL
@@ -184,7 +184,7 @@ CI runs on every push and pull request. When every job passes on `main` or on a 
 
 ## Stack
 
-Laravel 13, PHP 8.5, Inertia + Vue 3 + TypeScript, shadcn-vue, PostgreSQL, Redis, Horizon, Reverb and Pest.
+Laravel 13, PHP 8.6, Inertia + Vue 3 + TypeScript, shadcn-vue, PostgreSQL, Redis, Horizon, Reverb and Pest.
 
 ## License
 

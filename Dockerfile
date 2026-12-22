@@ -1,17 +1,22 @@
 # syntax=docker/dockerfile:1
 
-# ---- base: PHP 8.5 FPM + system packages + PHP extensions (shared by all stages)
-# opcache is built into PHP 8.5 (no docker-php-ext-install needed)
-FROM php:8.5-fpm-alpine AS base
+# ---- base: PHP 8.6 FPM + system packages + PHP extensions (shared by all stages)
+# opcache is built into PHP 8.6 (no docker-php-ext-install needed).
+# The PHP 8.6 images no longer compile mbstring in, so it is installed here.
+# They also no longer ship pecl: PECL extensions are installed with PIE.
+# phpredis is pinned to 6.4.0RC3 because 6.3.0, the latest stable, does not compile
+# against PHP 8.6. Move to 6.4.0 when it is released.
+FROM php:8.6-fpm-alpine AS base
+
+COPY --from=ghcr.io/php/pie:bin /pie /usr/local/bin/pie
 
 RUN apk add --no-cache nginx supervisor openssh-client sshpass gettext bash \
-        libpq icu-libs libzip \
-    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev icu-dev libzip-dev \
-    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pdo_mysql intl zip bcmath pcntl \
-    && pecl install redis \
-    && docker-php-ext-enable redis \
+        libpq icu-libs libzip oniguruma \
+    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev icu-dev libzip-dev oniguruma-dev \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pdo_mysql intl zip bcmath pcntl mbstring \
+    && pie install phpredis/phpredis:6.4.0RC3 \
     && apk del .build-deps \
-    && rm -rf /tmp/pear
+    && rm -rf /tmp/pie /root/.pie
 
 WORKDIR /var/www/html
 
